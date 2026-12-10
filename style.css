@@ -555,6 +555,41 @@ button:hover{background:rgba(255,255,255,.15);}
   letter-spacing:2.5px;
   color:#f2fbff;
 }
+.reminderStatus{
+  font-size:12px;
+  line-height:1.45;
+  color:#c3ccd2;
+  margin:8px 0 4px;
+}
+.reminderBtn{
+  margin-top:10px;
+  padding:11px;
+  border-radius:12px;
+  background:rgba(53,217,255,.08);
+  border:1px solid rgba(53,217,255,.3);
+  color:#f2fbff;
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:1.5px;
+}
+.reminderHint{
+  font-size:11px;
+  color:#c3ccd2;
+  margin-top:10px;
+}
+.reminderKeyText{
+  width:100%;
+  margin-top:6px;
+  padding:8px;
+  border-radius:10px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.15);
+  color:#f2fbff;
+  font-family:monospace;
+  font-size:10px;
+  resize:none;
+  box-sizing:border-box;
+}
 .resetAllBtn{
   display:flex;
   align-items:center;

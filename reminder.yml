@@ -1,0 +1,85 @@
+name: LIFORGE reminder
+
+# Codziennie wysyła powiadomienie push do apki LIFORGE na telefonie.
+# Dwa wywołania (18:05 i 19:05 UTC) + sprawdzenie godziny w Polsce
+# sprawiają, że powiadomienie przychodzi o tej samej godzinie zimą i latem.
+on:
+  schedule:
+    - cron: "5 18 * * *"
+    - cron: "5 19 * * *"
+  workflow_dispatch:   # przycisk "Run workflow" do ręcznego testu
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check hour in Poland
+        id: gate
+        env:
+          REMIND_HOUR: "20"          # <- godzina przypomnienia (czas polski)
+        run: |
+          HOUR=$(TZ=Europe/Warsaw date +%H)
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$HOUR" != "$REMIND_HOUR" ]; then
+            echo "W Polsce jest godzina $HOUR, przypomnienie ma być o $REMIND_HOUR - pomijam."
+            echo "send=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "send=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.send == 'true'
+        with:
+          node-version: 20
+
+      - name: Send push notification
+        if: steps.gate.outputs.send == 'true'
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+        run: |
+          npm install --no-save --silent web-push@3
+          cat > send.js <<'NODE_SCRIPT'
+          const webpush = require('web-push');
+
+          const PUBLIC_KEY = 'BAZ887Uj-AgR6xv8sVV7zuNOkVdcEv1Ev72KC4qu135FL5nUYcxAhAX0V8Asc0OlSKmGJTYgk0Mm3NuFks2TwWw';
+          const privateKey = (process.env.VAPID_PRIVATE_KEY || '').trim();
+          const rawSub = (process.env.PUSH_SUBSCRIPTION || '').trim();
+
+          if (!privateKey || !rawSub) {
+            console.error('Brak sekretu VAPID_PRIVATE_KEY lub PUSH_SUBSCRIPTION (Settings > Secrets and variables > Actions).');
+            process.exit(1);
+          }
+
+          let subscription;
+          try {
+            subscription = JSON.parse(rawSub);
+          } catch (e) {
+            console.error('Sekret PUSH_SUBSCRIPTION nie jest poprawnym JSON. Skopiuj klucz z apki jeszcze raz.');
+            process.exit(1);
+          }
+
+          const payload = JSON.stringify({
+            title: 'LIFORGE',
+            body: 'Uzupełnij dane z dzisiaj.',
+            url: 'https://liforge.github.io/Liforgev2/'
+          });
+
+          webpush.sendNotification(subscription, payload, {
+            vapidDetails: {
+              subject: 'https://liforge.github.io/Liforgev2/',
+              publicKey: PUBLIC_KEY,
+              privateKey: privateKey
+            },
+            TTL: 6 * 60 * 60,
+            urgency: 'high'
+          }).then((res) => {
+            console.log('Wysłano, status:', res.statusCode);
+          }).catch((err) => {
+            console.error('Błąd wysyłki:', err.statusCode || '', err.body || err.message);
+            if (err.statusCode === 404 || err.statusCode === 410) {
+              console.error('Subskrypcja wygasła. Włącz przypomnienia w apce ponownie i wklej nowy klucz do sekretu PUSH_SUBSCRIPTION.');
+            }
+            process.exit(1);
+          });
+          NODE_SCRIPT
+          node send.js

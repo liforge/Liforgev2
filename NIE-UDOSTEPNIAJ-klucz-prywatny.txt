@@ -1,0 +1,5 @@
+KLUCZ PRYWATNY VAPID (do sekretu VAPID_PRIVATE_KEY w GitHubie)
+Wklej w GitHubie TYLKO tę jedną linię poniżej (bez spacji), nikomu jej nie pokazuj
+i nie wgrywaj tego pliku do repozytorium:
+
+rMwK259Ho-ds1boMjRI6YTL_GmOAxv8isai56rDKH1M

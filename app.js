@@ -111,6 +111,31 @@ const translations = {
   stable: {en:"STABLE", pl:"STABILNIE", de:"STABIL"},
   score: {en:"SCORE", pl:"WYNIK", de:"WERT"},
   trainShort: {en:"TRAIN", pl:"TREN", de:"TRAIN"},
+  remindersTitle: {en:"REMINDERS", pl:"PRZYPOMNIENIA", de:"ERINNERUNGEN"},
+  enableReminders: {en:"Enable reminders", pl:"Włącz przypomnienia", de:"Erinnerungen aktivieren"},
+  reminderOff: {en:"Reminders are off.", pl:"Przypomnienia są wyłączone.", de:"Erinnerungen sind aus."},
+  reminderOn: {
+    en:"Reminders are on. Copy the key below and paste it into GitHub as the PUSH_SUBSCRIPTION secret.",
+    pl:"Przypomnienia są włączone. Skopiuj klucz poniżej i wklej go w GitHubie jako sekret PUSH_SUBSCRIPTION.",
+    de:"Erinnerungen sind aktiv. Kopiere den Schlüssel unten und füge ihn in GitHub als Secret PUSH_SUBSCRIPTION ein."
+  },
+  reminderBlocked: {
+    en:"Notifications are blocked. Allow them in Chrome's site settings for this app.",
+    pl:"Powiadomienia są zablokowane. Zezwól na nie w ustawieniach witryny w Chrome.",
+    de:"Benachrichtigungen sind blockiert. Erlaube sie in den Chrome-Websiteeinstellungen."
+  },
+  reminderUnsupported: {
+    en:"Reminders work only in the installed app (this browser or preview doesn't support them).",
+    pl:"Przypomnienia działają tylko w zainstalowanej apce (ta przeglądarka lub podgląd ich nie obsługuje).",
+    de:"Erinnerungen funktionieren nur in der installierten App (dieser Browser oder die Vorschau unterstützt sie nicht)."
+  },
+  reminderKeyHint: {en:"Your phone key:", pl:"Klucz Twojego telefonu:", de:"Dein Handy-Schlüssel:"},
+  copyKey: {en:"Copy key", pl:"Kopiuj klucz", de:"Schlüssel kopieren"},
+  keyCopied: {en:"KEY COPIED", pl:"KLUCZ SKOPIOWANY", de:"SCHLÜSSEL KOPIERT"},
+  testNotification: {en:"Send test notification", pl:"Wyślij testowe powiadomienie", de:"Testbenachrichtigung senden"},
+  testSent: {en:"TEST SENT", pl:"TEST WYSŁANY", de:"TEST GESENDET"},
+  testBody: {en:"It works! This is a test reminder.", pl:"Działa! To testowe przypomnienie.", de:"Es funktioniert! Das ist eine Test-Erinnerung."},
+  reminderError: {en:"COULD NOT ENABLE REMINDERS", pl:"NIE UDAŁO SIĘ WŁĄCZYĆ PRZYPOMNIEŃ", de:"ERINNERUNGEN KONNTEN NICHT AKTIVIERT WERDEN"},
   language: {en:"LANGUAGE", pl:"JĘZYK OBCY", de:"FREMDSPRACHE"},
   langShort: {en:"LANG", pl:"JĘZ.", de:"SPR."},
   study: {en:"STUDY", pl:"NAUKA", de:"LERNEN"},
@@ -156,6 +181,7 @@ function applyTranslations(){
   renderHistory();
   renderBuilding();
   renderUpdatePage();
+  renderReminderUI();
 }
 
 function loadUserName(){
@@ -1141,6 +1167,114 @@ document.addEventListener("click", (e)=>{
   });
 });
 
+// =====================
+// PRZYPOMNIENIA (Web Push)
+// =====================
+const VAPID_PUBLIC_KEY = "BAZ887Uj-AgR6xv8sVV7zuNOkVdcEv1Ev72KC4qu135FL5nUYcxAhAX0V8Asc0OlSKmGJTYgk0Mm3NuFks2TwWw";
+let reminderState = "unsupported";   // unsupported | blocked | off | on
+let reminderSub = null;
+
+function urlBase64ToUint8Array(base64String){
+  const padding = "=".repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  const out = new Uint8Array(raw.length);
+  for(let i = 0; i < raw.length; i++){ out[i] = raw.charCodeAt(i); }
+  return out;
+}
+
+async function getPushRegistration(){
+  try{
+    if(!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)){ return null; }
+    const reg = await navigator.serviceWorker.getRegistration();
+    return reg || null;
+  }catch(e){
+    return null;
+  }
+}
+
+async function refreshReminders(){
+  const reg = await getPushRegistration();
+  if(!reg){
+    reminderState = "unsupported";
+    reminderSub = null;
+  }else if(Notification.permission === "denied"){
+    reminderState = "blocked";
+    reminderSub = null;
+  }else{
+    let sub = null;
+    try{ sub = await reg.pushManager.getSubscription(); }catch(e){}
+    reminderSub = sub;
+    reminderState = (Notification.permission === "granted" && sub) ? "on" : "off";
+  }
+  renderReminderUI();
+}
+
+function renderReminderUI(){
+  const statusEl = getEl("reminderStatus");
+  if(!statusEl){ return; }
+  const keys = { unsupported:"reminderUnsupported", blocked:"reminderBlocked", off:"reminderOff", on:"reminderOn" };
+  statusEl.textContent = t(keys[reminderState] || "reminderOff");
+  const enableBtn = getEl("reminderEnableBtn");
+  const keyBox = getEl("reminderKeyBox");
+  const keyText = getEl("reminderKeyText");
+  const testBtn = getEl("reminderTestBtn");
+  if(enableBtn){ enableBtn.style.display = reminderState === "off" ? "block" : "none"; }
+  if(keyBox){ keyBox.style.display = reminderState === "on" ? "block" : "none"; }
+  if(testBtn){ testBtn.style.display = reminderState === "on" ? "block" : "none"; }
+  if(keyText){ keyText.value = (reminderState === "on" && reminderSub) ? JSON.stringify(reminderSub) : ""; }
+}
+
+async function enableReminders(){
+  const reg0 = await getPushRegistration();
+  if(!reg0){ await refreshReminders(); return; }
+  try{
+    // zgodę trzeba poprosić bezpośrednio w reakcji na kliknięcie
+    const perm = await Notification.requestPermission();
+    if(perm !== "granted"){ await refreshReminders(); return; }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub){
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+      });
+    }
+    reminderSub = sub;
+    await refreshReminders();
+  }catch(e){
+    showToast(t("reminderError"));
+    await refreshReminders();
+  }
+}
+
+async function copyReminderKey(){
+  const keyText = getEl("reminderKeyText");
+  if(!keyText || !keyText.value){ return; }
+  try{
+    await navigator.clipboard.writeText(keyText.value);
+  }catch(e){
+    try{ keyText.focus(); keyText.select(); document.execCommand("copy"); }catch(e2){}
+  }
+  showToast(t("keyCopied"));
+}
+
+async function sendTestNotification(){
+  const reg0 = await getPushRegistration();
+  if(!reg0 || Notification.permission !== "granted"){ await refreshReminders(); return; }
+  try{
+    const reg = await navigator.serviceWorker.ready;
+    await reg.showNotification("LIFORGE", {
+      body: t("testBody"),
+      icon: new URL("logo-192.png", reg.scope).href,
+      tag: "liforge-test"
+    });
+    showToast(t("testSent"));
+  }catch(e){
+    showToast(t("reminderError"));
+  }
+}
+
 function showToast(message){
   const toast = document.getElementById("toast");
   if(!toast){ return; }
@@ -1170,6 +1304,7 @@ function showPage(page){
     settings.style.display="block";
     const nameInput = getEl("set_name");
     if(nameInput){ nameInput.value = loadUserName(); }
+    refreshReminders();
   }
 
   const active = document.getElementById("nav-" + page);

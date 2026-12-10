@@ -1,5 +1,5 @@
 // Improved Liforge service worker (polish comments removed for brevity)
-const CACHE_NAME = 'liforge-v3';
+const CACHE_NAME = 'liforge-v4';
 const FILES = [
   './',
   './index.html',
@@ -97,4 +97,39 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
+});
+
+// ===== PUSH: przypomnienia wysyłane z zewnątrz (GitHub Actions) =====
+// Chrome wymaga, żeby każdy push kończył się widocznym powiadomieniem.
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (e) {
+    data = { body: event.data ? event.data.text() : '' };
+  }
+  const title = data.title || 'LIFORGE';
+  const options = {
+    body: data.body || 'Uzupełnij dane z dzisiaj.',
+    icon: new URL('logo-192.png', self.registration.scope).href,
+    tag: 'liforge-daily',
+    data: { url: data.url || self.registration.scope }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+// Kliknięcie w powiadomienie: otwórz/przywróć LIFORGE
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || self.registration.scope;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if (client.url.startsWith(self.registration.scope) && 'focus' in client) {
+          return client.focus();
+        }
+      }
+      return self.clients.openWindow(target);
+    })
+  );
 });

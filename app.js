@@ -111,6 +111,26 @@ const translations = {
   stable: {en:"STABLE", pl:"STABILNIE", de:"STABIL"},
   score: {en:"SCORE", pl:"WYNIK", de:"WERT"},
   trainShort: {en:"TRAIN", pl:"TREN", de:"TRAIN"},
+  introP1: {
+    en:"We are not here to convince you that you are someone of value.",
+    pl:"Nie jesteśmy tutaj po to, żeby przekonać Cię, że jesteś kimś wartościowym.",
+    de:"Wir sind nicht hier, um dich davon zu überzeugen, dass du wertvoll bist."
+  },
+  introP2: {
+    en:"We are here to help you see what already exists within you.",
+    pl:"Jesteśmy po to, żeby pomóc Ci dostrzec to, co już w Tobie istnieje.",
+    de:"Wir sind hier, um dir zu helfen, das zu erkennen, was bereits in dir steckt."
+  },
+  introP3: {
+    en:"You don't have to believe us. You don't have to prove anything. You don't have to use us forever.",
+    pl:"Nie musisz nam wierzyć. Nie musisz niczego udowadniać. Nie musisz korzystać z nas wiecznie.",
+    de:"Du musst uns nicht glauben. Du musst nichts beweisen. Du musst uns nicht für immer nutzen."
+  },
+  introP4: {
+    en:"We want you to be able to see it all for yourself, one day.",
+    pl:"Chcemy, żebyś pewnego dnia potrafił dostrzec to wszystko sam.",
+    de:"Wir möchten, dass du eines Tages all das selbst erkennen kannst."
+  },
   remindersTitle: {en:"REMINDERS", pl:"PRZYPOMNIENIA", de:"ERINNERUNGEN"},
   enableReminders: {en:"Enable reminders", pl:"Włącz przypomnienia", de:"Erinnerungen aktivieren"},
   reminderOff: {en:"Reminders are off.", pl:"Przypomnienia są wyłączone.", de:"Erinnerungen sind aus."},

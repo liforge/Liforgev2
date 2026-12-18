@@ -27,7 +27,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 
 </head>
 
@@ -39,17 +39,30 @@
 <div id="particles"></div>
 
 <div id="intro">
-  <div class="startPanel" onclick="enterSystem()">
-    <div class="startIcon">
-      <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
-        <path d="M12 4 L12 18 M6 12 L12 18 L18 12" stroke="#9fe8ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
+  <div class="introContent">
+    <div class="introBrand">LIFORGE</div>
+    <div class="introText">
+      <p data-i18n="introP1">Nie jesteśmy tutaj po to, żeby przekonać Cię, że jesteś kimś wartościowym.</p>
+      <p data-i18n="introP2">Jesteśmy po to, żeby pomóc Ci dostrzec to, co już w Tobie istnieje.</p>
+      <p data-i18n="introP3">Nie musisz nam wierzyć. Nie musisz niczego udowadniać. Nie musisz korzystać z nas wiecznie.</p>
+      <p class="introLast" data-i18n="introP4">Chcemy, żebyś pewnego dnia potrafił dostrzec to wszystko sam.</p>
     </div>
-    <div class="startText" data-i18n="goInside">GO INSIDE</div>
+    <div class="startPanel" onclick="enterSystem()">
+      <div class="startIcon">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+          <path d="M12 4 L12 18 M6 12 L12 18 L18 12" stroke="#9fe8ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="startText" data-i18n="goInside">GO INSIDE</div>
+    </div>
   </div>
 </div>
 
 <div id="systemLoading">
+  <div class="loadingBrand">
+    <div class="loadingBrandTitle">LIFORGE</div>
+    <div class="loadingBrandSub">Behavior Live System</div>
+  </div>
   <svg class="hexLoader" viewBox="0 0 100 100">
     <polygon class="hexBg" points="50,5 90,27.5 90,72.5 50,95 10,72.5 10,27.5"/>
     <polygon class="hexTrack" pathLength="100" points="50,5 90,27.5 90,72.5 50,95 10,72.5 10,27.5"/>

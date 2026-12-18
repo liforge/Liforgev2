@@ -10,8 +10,7 @@ html,body{margin:0;min-height:100%;font-family:Arial,sans-serif;color:#e6e6e6;ba
   position:fixed;
   inset:0;
   display:flex;
-  justify-content:center;
-  align-items:center;
+  overflow-y:auto;
   background:url("intro.png") center/cover no-repeat;
   z-index:20;
 }
@@ -621,10 +620,50 @@ button:hover{background:rgba(255,255,255,.15);}
 .metricsList .metricCard{text-align:left;}
 .metricsList .metricHeader{justify-content:flex-start;gap:20px;}
 
-.startPanel{position:absolute;top:58%;left:50%;transform:translate(-50%,-50%);width:210px;padding:22px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid rgba(53,217,255,.25);backdrop-filter:blur(18px);text-align:center;cursor:pointer;transition:.4s ease;box-shadow:0 0 25px rgba(53,217,255,.08);}
-.startPanel:hover{transform:translate(-50%,-50%) translateY(-5px);background:rgba(255,255,255,.06);border-color:rgba(53,217,255,.4);}
+.startPanel{position:relative;flex-shrink:0;width:210px;padding:22px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid rgba(53,217,255,.25);backdrop-filter:blur(18px);text-align:center;cursor:pointer;transition:.4s ease;box-shadow:0 0 25px rgba(53,217,255,.08);}
+.startPanel:hover{transform:translateY(-5px);background:rgba(255,255,255,.06);border-color:rgba(53,217,255,.4);}
 .startIcon{display:flex;justify-content:center;margin-bottom:14px;opacity:.9;}
 .startText{font-size:13px;letter-spacing:4px;font-weight:600;opacity:.85;}
+
+/* ===== INTRO: TEKST POWITALNY ===== */
+.introContent{
+  margin:auto;
+  width:100%;
+  max-width:340px;
+  padding:34px 26px 40px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:26px;
+  text-align:center;
+}
+.introBrand{
+  font-family:'Outfit',Arial,sans-serif;
+  font-size:26px;
+  font-weight:600;
+  letter-spacing:6px;
+  color:#f5fbff;
+  padding-left:6px;
+}
+.introText{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.introText p{
+  margin:0;
+  font-family:'Outfit',Arial,sans-serif;
+  font-size:13.5px;
+  font-weight:300;
+  line-height:1.65;
+  letter-spacing:.3px;
+  color:rgba(242,251,255,.78);
+  text-shadow:0 1px 8px rgba(0,0,0,.6);
+}
+.introText p.introLast{
+  color:#ffffff;
+  font-weight:400;
+}
 
 /* ===== SYSTEM LOADING (HEXAGON) ===== */
 #systemLoading{
@@ -663,6 +702,35 @@ button:hover{background:rgba(255,255,255,.15);}
 @keyframes hexChase{
   from{ stroke-dashoffset:100; }
   to{ stroke-dashoffset:0; }
+}
+.loadingBrand{
+  position:absolute;
+  top:11%;
+  left:0;
+  right:0;
+  text-align:center;
+  animation:loadingBrandIn .9s ease both;
+}
+.loadingBrandTitle{
+  font-family:'Outfit',Arial,sans-serif;
+  font-size:26px;
+  font-weight:600;
+  letter-spacing:6px;
+  color:#f5fbff;
+  padding-left:6px;
+}
+.loadingBrandSub{
+  margin-top:6px;
+  font-size:10px;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:#f2fbff;
+  opacity:.55;
+  padding-left:3px;
+}
+@keyframes loadingBrandIn{
+  from{ opacity:0; transform:translateY(-6px); }
+  to{ opacity:1; transform:translateY(0); }
 }
 .loadingText{
   font-size:12px;

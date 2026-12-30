@@ -846,8 +846,72 @@ button:active{transform:scale(.96);}
 .dayCard.dayCardToday .dayCardRingText{
   font-size:15px;
 }
-.momentumCard{position:relative;height:170px;margin-bottom:20px;padding:15px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);}
-.momentumTitle{font-size:12px;letter-spacing:3px;opacity:.6;margin-bottom:10px;position:relative;}
+.momentumCard{position:relative;margin-bottom:20px;padding:15px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);}
+.momentumTitle{font-size:12px;letter-spacing:3px;opacity:.6;margin-bottom:0;position:relative;}
+.weeklyHead{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  margin-bottom:14px;
+}
+.weeklyPercent{
+  font-family:'Outfit',Arial,sans-serif;
+  font-size:30px;
+  font-weight:700;
+  line-height:1;
+  color:#5fdcff;
+  text-shadow:0 0 14px rgba(53,217,255,.45);
+}
+.weekBarsRow{
+  display:grid;
+  grid-template-columns:repeat(7, 1fr);
+  gap:6px;
+}
+.weekBarCell{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-width:0;
+}
+.weekBarTrack{
+  width:100%;
+  height:16px;
+  border-radius:6px;
+  background:rgba(255,255,255,.08);
+  overflow:hidden;
+  box-sizing:border-box;
+}
+.weekBarTrack.current{
+  box-shadow:0 0 0 1.5px #35d9ff, 0 0 12px rgba(53,217,255,.45);
+}
+.weekBarFill{
+  height:100%;
+  width:0;
+  border-radius:6px;
+  background:linear-gradient(90deg, #2a9fd6, #6fe3ff);
+  transition:width .7s cubic-bezier(.4,0,.2,1);
+}
+.weekBarLabel{
+  margin-top:6px;
+  font-size:9px;
+  letter-spacing:1px;
+  color:#9aa6b0;
+}
+.weekBarMark{
+  margin-top:2px;
+  min-height:11px;
+  font-size:8px;
+  letter-spacing:1.2px;
+  color:#35d9ff;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.weekBarsNote{
+  margin:8px 0 14px;
+  font-size:10px;
+  letter-spacing:.4px;
+  color:#9aa6b0;
+}
 .infoIcon{
   display:inline-block;
   margin-left:6px;

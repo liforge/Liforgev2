@@ -214,6 +214,7 @@
 <section id="historyPage" class="page">
   <div class="panel">
     <div class="momentumCard">
+      <div class="weeklyHead">
       <div class="momentumTitle">
         <span data-i18n="weeklyProgress">WEEKLY PROGRESS</span>
         <span class="infoIcon" onclick="toggleInfoTooltip(event, 'infoTooltip')">ⓘ</span>
@@ -221,6 +222,10 @@
           Weekly Progress shows how you're building your week. Each day can add up to 14% to your weekly progress. Today's gain depends on your Energy Score.
         </div>
       </div>
+      <div class="weeklyPercent" id="weeklyPercent">0%</div>
+    </div>
+    <div class="weekBars" id="weekBars"></div>
+    <div class="weekBarsNote" id="weekBarsNote"></div>
       <div class="momentumArea">
         <div class="chartLabels">
           <span>100</span>

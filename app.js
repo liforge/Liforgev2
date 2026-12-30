@@ -111,6 +111,10 @@ const translations = {
   stable: {en:"STABLE", pl:"STABILNIE", de:"STABIL"},
   score: {en:"SCORE", pl:"WYNIK", de:"WERT"},
   trainShort: {en:"TRAIN", pl:"TREN", de:"TRAIN"},
+  todayShort: {en:"TODAY", pl:"DZIŚ", de:"HEUTE"},
+  openShort: {en:"OPEN", pl:"OTWARTY", de:"OFFEN"},
+  weekBarsNote: {en:"Each day adds up to 14% of the week", pl:"Każdy dzień to maks. 14% tygodnia", de:"Jeder Tag bringt max. 14 % der Woche"},
+  weekBarsNoteWeekly: {en:"Each bar is one week's result", pl:"Każdy pasek to wynik jednego tygodnia", de:"Jeder Balken ist das Ergebnis einer Woche"},
   introP1: {
     en:"We are not here to convince you that you are someone of value.",
     pl:"Nie jesteśmy tutaj po to, żeby przekonać Cię, że jesteś kimś wartościowym.",
@@ -787,9 +791,81 @@ function createTubeOutline(points, width){
   return path;
 }
 
+function getCurrentWeekDays(){
+  const allData = getData();
+  const total = allData.length;
+  if(total === 0){ return []; }
+  const weekPosition = ((total - 1) % 7) + 1;
+  return allData.slice(0, weekPosition).reverse();
+}
+
+function renderWeekBars(){
+  const wrap = document.getElementById("weekBars");
+  if(!wrap){ return; }
+  const isWeekly = currentHistoryView === "weekly";
+  const slots = isWeekly ? MAX_WEEKS_DISPLAY : 7;
+  const fills = [];
+  for(let i = 0; i < slots; i++){ fills.push(null); }
+  let headline = 0;
+  let currentIdx = -1;
+  let markText = "";
+
+  if(isWeekly){
+    const weeks = getAllWeeks().slice(0, MAX_WEEKS_DISPLAY);
+    weeks.forEach((w,i)=>{ fills[i] = Math.max(0, Math.min(100, w.finalPercent)); });
+    if(weeks.length){
+      const last = weeks[weeks.length - 1];
+      headline = last.finalPercent;
+      if(last.isOpen){ currentIdx = weeks.length - 1; markText = t("openShort"); }
+    }
+  }else{
+    const days = getCurrentWeekDays();
+    days.forEach((d,i)=>{ fills[i] = Math.max(0, Math.min(100, d.score || 0)); });
+    if(days.length){
+      currentIdx = days.length - 1;
+      markText = t("todayShort");
+      const vals = getBuildingValues();
+      for(let i = vals.length - 1; i >= 0; i--){
+        if(vals[i] !== null){ headline = vals[i]; break; }
+      }
+    }
+  }
+
+  let html = '<div class="weekBarsRow">';
+  fills.forEach((f,i)=>{
+    const isCur = i === currentIdx;
+    html += '<div class="weekBarCell">' +
+      '<div class="weekBarTrack' + (isCur ? ' current' : '') + '"><div class="weekBarFill" data-fill="' + (f === null ? 0 : f) + '"></div></div>' +
+      '<div class="weekBarLabel">' + (i + 1) + '</div>' +
+      '<div class="weekBarMark">' + (isCur ? markText : '') + '</div>' +
+    '</div>';
+  });
+  html += '</div>';
+  wrap.innerHTML = html;
+
+  const pct = document.getElementById("weeklyPercent");
+  if(pct){ pct.textContent = headline + "%"; }
+  const note = document.getElementById("weekBarsNote");
+  if(note){ note.textContent = t(isWeekly ? "weekBarsNoteWeekly" : "weekBarsNote"); }
+
+  const fillEls = wrap.querySelectorAll(".weekBarFill");
+  const apply = ()=>{
+    fillEls.forEach((el,i)=>{
+      el.style.transitionDelay = (i * 70) + "ms";
+      el.style.width = el.getAttribute("data-fill") + "%";
+    });
+  };
+  if(typeof requestAnimationFrame === "function"){
+    requestAnimationFrame(()=>requestAnimationFrame(apply));
+  }else{
+    apply();
+  }
+}
+
 function renderBuilding(){
   const chart = document.getElementById("momentumChart");
   if(!chart){ return; }
+  renderWeekBars();
   const chartWidth = chart.clientWidth || 300;
 
   const isWeekly = currentHistoryView === "weekly";
